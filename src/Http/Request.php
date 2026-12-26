@@ -26,6 +26,7 @@ final readonly class Request
         public array $cookies = [],
         public array $files = [],
         public array $attributes = [],
+        public string $ip = '',
     ) {}
 
     /**
@@ -38,6 +39,7 @@ final readonly class Request
         array $headers = [],
         ?array $json = null,
         string $content = '',
+        string $ip = '127.0.0.1',
     ): self {
         parse_str((string) parse_url($uri, PHP_URL_QUERY), $query);
         $headers = array_change_key_case($headers);
@@ -47,7 +49,7 @@ final readonly class Request
             $content = json_encode($json, JSON_THROW_ON_ERROR);
         }
 
-        return new self(strtoupper($method), self::pathOf($uri), $query, $headers, $content);
+        return new self(strtoupper($method), self::pathOf($uri), $query, $headers, $content, ip: $ip);
     }
 
     public static function fromGlobals(): self
@@ -78,6 +80,7 @@ final readonly class Request
             $_POST,
             $_COOKIE,
             $_FILES,
+            ip: is_string($_SERVER['REMOTE_ADDR'] ?? null) ? $_SERVER['REMOTE_ADDR'] : '',
         );
     }
 
@@ -130,6 +133,7 @@ final readonly class Request
             $this->cookies,
             $this->files,
             [...$this->attributes, $name => $value],
+            $this->ip,
         );
     }
 

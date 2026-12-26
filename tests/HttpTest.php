@@ -29,11 +29,12 @@ final class HttpTest extends TestCase
     public function testReadsGlobals(): void
     {
         $server = $_SERVER;
-        $_SERVER = ['REQUEST_METHOD' => 'PUT', 'REQUEST_URI' => '//x/y?z=1', 'HTTP_X_TRACE_ID' => '9', 'CONTENT_TYPE' => 'text/plain'];
+        $_SERVER = ['REQUEST_METHOD' => 'PUT', 'REQUEST_URI' => '//x/y?z=1', 'HTTP_X_TRACE_ID' => '9', 'CONTENT_TYPE' => 'text/plain', 'REMOTE_ADDR' => '10.0.0.7'];
         $request = Request::fromGlobals();
         $_SERVER = $server;
 
         self::assertSame(['PUT', '/x/y'], [$request->method, $request->path]);
+        self::assertSame('10.0.0.7', $request->withAttribute('a', 1)->ip);
         self::assertSame('9', $request->header('X-Trace-Id'));
         self::assertSame('text/plain', $request->header('content-type'));
     }

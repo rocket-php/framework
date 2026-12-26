@@ -83,6 +83,7 @@ final class DiscoveryCacheTest extends TestCase
         self::assertSame([0, 0, 1, 1], $codes);
         self::assertStringContainsString('/probe/me', $output);
         self::assertStringContainsString('[auth profile.read]', $output);
+        self::assertStringNotContainsString('[auth ]', $output);
         self::assertStringContainsString('Nothing to cache', $output);
         self::assertStringContainsString('Usage:', $output);
     }

@@ -8,7 +8,7 @@ vendor/bin/rocket cache bootstrap/app.php         # compile the discovery cache
 vendor/bin/rocket serve public 127.0.0.1:8000     # development server
 ```
 
-`routes` and `cache` need a bootstrap file that returns the `Application`. Both ignore existing cache files. `serve` uses PHP's built-in server and is not for production.
+`routes` and `cache` need a bootstrap file that returns the `Application`. Both ignore existing cache files. `serve` uses PHP's built-in server and is not for production. It serves existing files in the public directory, such as CSS and images, and sends everything else to `index.php`.
 
 ## Testing
 

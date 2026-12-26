@@ -14,6 +14,7 @@
 | `form` | Form fields (`$_POST`) |
 | `cookies` | Cookies |
 | `files` | `$_FILES`, unprocessed |
+| `ip` | Address of the connecting client. Behind a proxy this is the proxy; `X-Forwarded-For` is not read, because clients can forge it |
 | `header($name, $default)` | One header, case-insensitive |
 | `bearerToken()` | Token from `Authorization: Bearer`, or `null` |
 | `body()` | Decoded JSON for JSON content types, otherwise `form` |

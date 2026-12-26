@@ -42,9 +42,9 @@ final class Console
 
         foreach ($app->router->routes() as $route) {
             $handler = $route->handler instanceof Closure ? 'Closure' : implode('::', $route->handler);
-            $lock = $route->isProtected() ? ' [auth ' . implode(',', $route->abilities()) . ']' : '';
+            $lock = $route->isProtected() ? ' [' . trim('auth ' . implode(',', $route->abilities())) . ']' : '';
 
-            printf("%-7s %-30s %s%s\n", $route->method, $route->path, $handler, rtrim($lock));
+            printf("%-7s %-30s %s%s\n", $route->method, $route->path, $handler, $lock);
         }
 
         return 0;
@@ -96,7 +96,7 @@ final class Console
             return 1;
         }
 
-        $command = [PHP_BINARY, '-S', $address, '-t', $directory, "{$directory}/index.php"];
+        $command = [PHP_BINARY, '-S', $address, '-t', $directory, __DIR__ . '/dev-router.php'];
         $process = proc_open($command, [STDIN, STDOUT, STDERR], $pipes);
 
         return $process === false ? 1 : proc_close($process);
