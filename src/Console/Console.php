@@ -12,6 +12,7 @@ final class Console
     private const string USAGE = <<<'TEXT'
         Usage:
           rocket routes <bootstrap.php>            List the registered routes
+          rocket cache <bootstrap.php>             Compile the discovery cache
           rocket serve <public-dir> [host:port]    Start the PHP development server
 
         TEXT;
@@ -25,6 +26,7 @@ final class Console
 
         return match (true) {
             $command === 'routes' && $target !== null => $this->routes($target),
+            $command === 'cache' && $target !== null => $this->cache($target),
             $command === 'serve' && $target !== null => $this->serve($target, $address ?? '127.0.0.1:8000'),
             default => $this->usage(),
         };
@@ -32,11 +34,9 @@ final class Console
 
     private function routes(string $bootstrap): int
     {
-        $app = is_file($bootstrap) ? require $bootstrap : null;
+        $app = $this->load($bootstrap);
 
-        if (!$app instanceof Application) {
-            echo "{$bootstrap} must return a " . Application::class . ".\n";
-
+        if ($app === null) {
             return 1;
         }
 
@@ -48,6 +48,44 @@ final class Console
         }
 
         return 0;
+    }
+
+    private function cache(string $bootstrap): int
+    {
+        $app = $this->load($bootstrap);
+
+        if ($app === null) {
+            return 1;
+        }
+
+        $files = $app->compile();
+
+        foreach ($files as $file) {
+            echo "Wrote {$file}\n";
+        }
+
+        if ($files === []) {
+            echo "Nothing to cache: pass a cache file to discover().\n";
+        }
+
+        return 0;
+    }
+
+    /**
+     * Console commands always reflect the source, so a stale cache cannot stop them from running.
+     */
+    private function load(string $bootstrap): ?Application
+    {
+        putenv('ROCKET_NO_CACHE=1');
+        $app = is_file($bootstrap) ? require $bootstrap : null;
+
+        if (!$app instanceof Application) {
+            echo "{$bootstrap} must return a " . Application::class . ".\n";
+
+            return null;
+        }
+
+        return $app;
     }
 
     private function serve(string $directory, string $address): int

@@ -18,7 +18,7 @@ $app = new Application([
     ],
 ]);
 
-$app->discover(__DIR__ . '/../src');
+$app->discover(__DIR__ . '/../src', __DIR__ . '/../storage/discovery.php');
 $app->middleware(SecurityHeaders::class);
 $app->get('/health', static fn(): array => ['status' => 'ok']);
 

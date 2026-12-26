@@ -4,17 +4,27 @@ declare(strict_types=1);
 
 namespace Rocket\Container;
 
+use ReflectionAttribute;
 use ReflectionClass;
 
 final class ServiceDiscovery
 {
     /**
-     * Providers run last so that they can override discovered services.
-     *
      * @param list<class-string> $classes
      */
     public static function register(Container $container, array $classes): void
     {
+        self::apply($container, self::describe($classes));
+    }
+
+    /**
+     * @param list<class-string> $classes
+     *
+     * @return array{services: list<array{class-string, Lifetime, list<class-string>}>, providers: list<class-string>}
+     */
+    public static function describe(array $classes): array
+    {
+        $services = [];
         $providers = [];
 
         foreach ($classes as $class) {
@@ -36,14 +46,32 @@ final class ServiceDiscovery
                 continue;
             }
 
-            $container->define($class, null, $service->lifetime);
+            $bindings = array_map(
+                static fn(ReflectionAttribute $bind): string => $bind->newInstance()->abstract,
+                $reflection->getAttributes(Bind::class),
+            );
+            $services[] = [$class, $service->lifetime, $bindings];
+        }
 
-            foreach ($reflection->getAttributes(Bind::class) as $bind) {
-                $container->define($bind->newInstance()->abstract, $class, $service->lifetime);
+        return ['services' => $services, 'providers' => $providers];
+    }
+
+    /**
+     * Providers run last so that they can override discovered services.
+     *
+     * @param array{services: list<array{class-string, Lifetime, list<class-string>}>, providers: list<class-string>} $manifest
+     */
+    public static function apply(Container $container, array $manifest): void
+    {
+        foreach ($manifest['services'] as [$class, $lifetime, $bindings]) {
+            $container->define($class, null, $lifetime);
+
+            foreach ($bindings as $abstract) {
+                $container->define($abstract, $class, $lifetime);
             }
         }
 
-        foreach ($providers as $provider) {
+        foreach ($manifest['providers'] as $provider) {
             $instance = $container->get($provider);
             assert($instance instanceof ServiceProvider);
             $instance->register($container);

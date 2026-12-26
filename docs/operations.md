@@ -4,10 +4,11 @@
 
 ```bash
 vendor/bin/rocket routes bootstrap/app.php        # method, path, handler, abilities
+vendor/bin/rocket cache bootstrap/app.php         # compile the discovery cache
 vendor/bin/rocket serve public 127.0.0.1:8000     # development server
 ```
 
-`routes` needs a bootstrap file that returns the `Application`. `serve` uses PHP's built-in server and is not for production.
+`routes` and `cache` need a bootstrap file that returns the `Application`. Both ignore existing cache files. `serve` uses PHP's built-in server and is not for production.
 
 ## Testing
 
@@ -47,4 +48,33 @@ location = /index.php {
 }
 ```
 
-Routes and services are discovered on every request. There is no compiled cache yet.
+## Discovery cache
+
+Without a cache, every request reads and reflects over your source files. Give `discover()` a file to compile into:
+
+```php
+$app->discover(__DIR__ . '/../src', __DIR__ . '/../storage/discovery.php');
+```
+
+Then run this on every deployment, after the code is in place:
+
+```bash
+vendor/bin/rocket cache bootstrap/app.php
+```
+
+- Until the file exists, the directory is scanned, so development needs no extra step.
+- Once it exists it is trusted completely. Run `cache` again, or delete the file, after changing services or controllers.
+- Cached classes must be loadable by your autoloader.
+- Use one cache file per `discover()` call, in a directory that exists.
+- `ROCKET_NO_CACHE=1` ignores existing cache files.
+
+`$app->compile()` does the same from code and returns the files written. `Rocket\Foundation\Discovery` provides `scan`, `apply`, `read` and `write`.
+
+Keep OPcache enabled, or the cache file is parsed on every request.
+
+`php bench/run.php 100` compares both modes on a generated app. On an Apple Silicon Mac with PHP 8.5's built-in server:
+
+| App size | Scanning | Cached |
+|---|---|---|
+| 50 routes, 10 services | 1.0 ms | 0.4 ms |
+| 500 routes, 100 services | 7.5 ms | 2.0 ms |

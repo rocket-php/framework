@@ -11,17 +11,14 @@ use Psr\Log\LoggerInterface;
 use ReflectionFunction;
 use ReflectionMethod;
 use Rocket\Container\Container;
-use Rocket\Container\ServiceDiscovery;
 use Rocket\Http\Guard;
 use Rocket\Http\Middleware;
 use Rocket\Http\Request;
 use Rocket\Http\Response;
 use Rocket\Log\ErrorLogLogger;
-use Rocket\Routing\AttributeLoader;
 use Rocket\Routing\Route;
 use Rocket\Routing\RouteMatch;
 use Rocket\Routing\Router;
-use Rocket\Support\ClassFinder;
 use Throwable;
 
 final class Application
@@ -34,6 +31,9 @@ final class Application
 
     /** @var list<class-string<Middleware>> */
     private array $middleware = [];
+
+    /** @var array<string, string> cache file => directory */
+    private array $cacheable = [];
 
     /**
      * @param array<string, mixed> $config
@@ -50,13 +50,34 @@ final class Application
         $this->container->singleton(LoggerInterface::class, ErrorLogLogger::class);
     }
 
-    public function discover(string $directory): self
+    /**
+     * With a cache file, the directory is only scanned until that file has been compiled.
+     * Setting ROCKET_NO_CACHE ignores existing cache files.
+     */
+    public function discover(string $directory, ?string $cache = null): self
     {
-        $classes = ClassFinder::in($directory);
-        ServiceDiscovery::register($this->container, $classes);
-        AttributeLoader::load($this->router, $classes);
+        $manifest = null;
+
+        if ($cache !== null) {
+            $this->cacheable[$cache] = $directory;
+            $manifest = Env::bool('ROCKET_NO_CACHE') ? null : Discovery::read($cache);
+        }
+
+        Discovery::apply($manifest ?? Discovery::scan($directory), $this->container, $this->router);
 
         return $this;
+    }
+
+    /**
+     * @return list<string> the cache files written
+     */
+    public function compile(): array
+    {
+        foreach ($this->cacheable as $file => $directory) {
+            Discovery::write($file, Discovery::scan($directory));
+        }
+
+        return array_keys($this->cacheable);
     }
 
     /**

@@ -19,6 +19,7 @@ final class TodoExampleTest extends TestCase
     {
         $this->file = (string) tempnam(sys_get_temp_dir(), 'todo');
         putenv("TODO_FILE={$this->file}");
+        putenv('ROCKET_NO_CACHE=1');
         $app = require __DIR__ . '/../examples/todo/bootstrap/app.php';
         assert($app instanceof Application);
         $this->app = $app;
@@ -27,6 +28,7 @@ final class TodoExampleTest extends TestCase
     protected function tearDown(): void
     {
         putenv('TODO_FILE');
+        putenv('ROCKET_NO_CACHE');
         unlink($this->file);
     }
 
