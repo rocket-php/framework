@@ -7,12 +7,12 @@ A small, readable PHP framework for JSON APIs: attribute routing, an autowiring 
 
 ## Quick start
 
-The package is not on Packagist yet, so point Composer at a local checkout. In your app's `composer.json`:
+The package is not on Packagist yet, so point Composer at the repository. In your app's `composer.json`:
 
 ```json
 {
-    "repositories": [{ "type": "path", "url": "../rocket-php/framework" }],
-    "require": { "rocket-php/framework": "@dev" },
+    "repositories": [{ "type": "vcs", "url": "https://github.com/rocket-php/framework" }],
+    "require": { "rocket-php/framework": "dev-main" },
     "autoload": { "psr-4": { "App\\": "src/" } }
 }
 ```
@@ -87,6 +87,8 @@ curl http://127.0.0.1:8000/hello/world    # {"message":"Hello, world"}
 9. [What is not included](docs/limitations.md)
 
 ## Example
+
+[rocket-php/todo-app](https://github.com/rocket-php/todo-app) is a full app with accounts, SQLite and a DDD layout.
 
 [`examples/todo`](examples/todo) is a complete API with a repository, DTO validation, token authorization and middleware.
 
