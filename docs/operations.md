@@ -76,5 +76,5 @@ Keep OPcache enabled, or the cache file is parsed on every request.
 
 | App size | Scanning | Cached |
 |---|---|---|
-| 50 routes, 10 services | 1.0 ms | 0.4 ms |
-| 500 routes, 100 services | 7.5 ms | 2.0 ms |
+| 50 routes, 10 services | 1.1 ms | 0.3 ms |
+| 500 routes, 100 services | 7.4 ms | 1.1 ms |

@@ -22,6 +22,8 @@ final class Route
 
     private readonly string $regex;
 
+    private readonly string $specificity;
+
     /**
      * @param array{class-string, string}|Closure $handler
      */
@@ -32,6 +34,7 @@ final class Route
     ) {
         $this->path = '/' . trim($path, '/');
         $this->regex = $this->compile($this->path);
+        $this->specificity = $this->rank($this->path);
     }
 
     /**
@@ -98,9 +101,14 @@ final class Route
      */
     public function specificity(): string
     {
+        return $this->specificity;
+    }
+
+    private function rank(string $path): string
+    {
         return implode('', array_map(
             static fn(string $segment): string => str_contains($segment, '{') ? '1' : '0',
-            explode('/', $this->path),
+            explode('/', $path),
         ));
     }
 
