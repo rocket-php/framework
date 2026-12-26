@@ -1,0 +1,34 @@
+{
+    "name": "rocket-php/framework",
+    "description": "A small, readable PHP framework: attribute routing, autowiring container and validated DTOs",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "psr/container": "^2.0",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.76",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": { "psr-4": { "Rocket\\": "src/" } },
+    "autoload-dev": {
+        "psr-4": {
+            "Rocket\\Tests\\": "tests/",
+            "TodoApp\\": "examples/todo/src/"
+        }
+    },
+    "bin": ["bin/rocket"],
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix",
+        "check": ["@cs", "@stan", "@test"]
+    },
+    "config": { "sort-packages": true }
+}
