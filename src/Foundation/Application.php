@@ -32,6 +32,9 @@ final class Application
     /** @var list<class-string<Middleware>> */
     private array $middleware = [];
 
+    /** @var array<class-string<Throwable>, int> */
+    private array $exceptionStatuses = [];
+
     /** @var array<string, string> cache file => directory */
     private array $cacheable = [];
 
@@ -130,6 +133,18 @@ final class Application
         return $this->router->add('DELETE', $path, $handler);
     }
 
+    /**
+     * Lets domain code throw its own exceptions without knowing about HTTP.
+     *
+     * @param class-string<Throwable> $exception
+     */
+    public function mapException(string $exception, int $status): self
+    {
+        $this->exceptionStatuses[$exception] = $status;
+
+        return $this;
+    }
+
     public function handle(Request $request): Response
     {
         try {
@@ -201,6 +216,7 @@ final class Application
         return new ErrorHandler(
             $this->container->get(LoggerInterface::class),
             $this->config->get('app.debug', false) === true,
+            $this->exceptionStatuses,
         );
     }
 

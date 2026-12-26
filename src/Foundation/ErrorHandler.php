@@ -12,7 +12,14 @@ use Throwable;
 
 final readonly class ErrorHandler
 {
-    public function __construct(private LoggerInterface $logger, private bool $debug = false) {}
+    /**
+     * @param array<class-string<Throwable>, int> $statuses
+     */
+    public function __construct(
+        private LoggerInterface $logger,
+        private bool $debug = false,
+        private array $statuses = [],
+    ) {}
 
     public function render(Throwable $error): Response
     {
@@ -28,6 +35,12 @@ final readonly class ErrorHandler
             }
 
             return $response;
+        }
+
+        foreach ($this->statuses as $class => $status) {
+            if ($error instanceof $class) {
+                return Response::json(['message' => $error->getMessage()], $status);
+            }
         }
 
         $this->logger->error($error->getMessage(), ['exception' => $error]);

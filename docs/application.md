@@ -12,6 +12,7 @@ $app = new Application(['app' => ['debug' => false]]);
 |---|---|
 | `discover($directory, $cache)` | Registers the services, providers and controllers found under a directory. Call it once per directory. The optional [cache file](operations.md#discovery-cache) skips scanning. |
 | `compile()` | Writes those cache files. |
+| `mapException($class, $status)` | Answers with that status when the exception is thrown. See [errors](errors.md). |
 | `middleware(...$classes)` | Adds global middleware, run in the order given. |
 | `get`, `post`, `put`, `patch`, `delete` | Register a route without a controller attribute. |
 | `handle($request)` | Turns a `Request` into a `Response`. Never throws for errors raised while handling. |

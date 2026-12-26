@@ -97,6 +97,15 @@ final class ApplicationTest extends TestCase
         self::assertSame(['profile.read'], $guard->seen);
     }
 
+    public function testMappedExceptionsBecomeTheirStatus(): void
+    {
+        $app = $this->app()->mapException(\RuntimeException::class, 409);
+        $response = $app->handle(Request::create('GET', '/probe/boom'));
+
+        self::assertSame([409, '{"message":"secret detail"}'], [$response->status, $response->body]);
+        self::assertSame([], $this->logger->messages);
+    }
+
     public function testClosureRoutesAndHead(): void
     {
         $app = $this->app();

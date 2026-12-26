@@ -24,7 +24,15 @@ $response = $next($request);
 return $response->status === 404 ? Response::html($this->notFoundPage(), 404) : $response;
 ```
 
-To turn your own exceptions into statuses, throw subclasses of `HttpException`.
+## Your own exceptions
+
+Keep HTTP out of your domain code by mapping its exceptions when the app boots:
+
+```php
+$app->mapException(OrderNotFound::class, 404);
+```
+
+The response carries the exception's message with that status, subclasses included, and nothing is logged. Only map exceptions whose messages are safe to show. In code that already belongs to the HTTP layer, throw `HttpException` instead.
 
 ## Logging
 
